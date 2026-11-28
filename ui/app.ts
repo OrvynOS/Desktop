@@ -9,6 +9,7 @@ import { face } from "./face";
 import { icon } from "./icons";
 import * as palette from "./palette";
 import * as settings from "./settings";
+import * as create from "./create";
 import * as sidebar from "./sidebar";
 import * as work from "./work";
 
@@ -27,8 +28,8 @@ function handleError(r: Result<unknown>) {
   toast(r.error ?? "Something went wrong.");
 }
 
-export function toast(text: string) {
-  const el = h("div", { class: "toast" }, icon("x", 14), h("span", {}, text));
+export function toast(text: string, good = false) {
+  const el = h("div", { class: good ? "toast good" : "toast" }, icon(good ? "check" : "x", 14), h("span", {}, text));
   document.body.append(el);
   window.setTimeout(() => el.classList.add("out"), 4600);
   window.setTimeout(() => el.remove(), 5000);
@@ -37,6 +38,14 @@ export function toast(text: string) {
 async function openSettings() {
   await settings.open({ signOut: () => void signOut(), section: "account" });
   void sidebar.refresh();
+}
+
+async function openCreate() {
+  const id = await create.open();
+  if (id) {
+    toast("Agent created. Fund it with a little BNB from its page on Orvyn to bring it online.", true);
+    await sidebar.refresh({ kind: "agent", id });
+  }
 }
 
 async function signOut() {
@@ -152,7 +161,7 @@ function build() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") (e.preventDefault(), setWorkVisible(!workVisible));
   });
 
-  sidebar.mount(side, { error: handleError, settings: () => void openSettings() });
+  sidebar.mount(side, { error: handleError, settings: () => void openSettings(), create: () => void openCreate() });
   chat.mount(middle, {
     activity: () => void sidebar.refresh(),
     error: handleError,

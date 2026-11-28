@@ -5,11 +5,11 @@
  * back, so the same conversation can continue on the person's phone or in Telegram. It also shows
  * Vyn's reminders and check-ins as system notifications.
  */
-import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, nativeImage, Notification, shell } from "electron";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as browser from "./browser";
-import { loadSession, me, signOut, startSignIn, vynApi, vynStream } from "./orvyn";
+import { API, loadSession, me, signOut, startSignIn, vynApi, vynStream } from "./orvyn";
 import * as workshop from "./workshop";
 import * as desk from "./desk";
 import * as companion from "./companion";
@@ -405,6 +405,50 @@ ipcMain.handle("desk:approve", (_e, id: number, ok: boolean) => desk.answerAppro
 ipcMain.handle("desk:settings", wrap(async () => desk.deskSettings()));
 ipcMain.handle("desk:setApproval", wrap(async (level: desk.ApprovalLevel) => desk.setApproval(["ask", "edits", "full"].includes(level) ? level : "ask")));
 ipcMain.handle("agents:list", wrap(() => desk.listAgents()));
+
+// ---- Creating an agent ----
+// Orvyn's public catalogues (no sign-in), and only these.
+const CREATE_PUBLIC = [/^\/api\/bliss$/, /^\/api\/inference\/models$/, /^\/api\/ai\/providers$/, /^\/api\/handles\/[a-z0-9-]{1,40}$/];
+ipcMain.handle(
+  "create:public",
+  wrap(async (path: string) => {
+    if (!CREATE_PUBLIC.some((r) => r.test(path))) throw new Error("not allowed");
+    const res = await fetch(`${API}${path}`, { signal: AbortSignal.timeout(20_000) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error((data as { error?: string }).error ?? `HTTP ${res.status}`), { status: res.status });
+    return data;
+  }),
+);
+// The signed-in calls the create flow makes, as the person (Vyn's sign-in), and only these.
+const CREATE_VYN: Record<string, "GET" | "POST"> = { "/agents": "POST", "/ai/models": "POST", "/inference/keys": "POST", "/inference/default": "GET", "/credits": "GET" };
+ipcMain.handle(
+  "create:vyn",
+  wrap(async (path: string, body?: unknown) => {
+    const method = CREATE_VYN[path];
+    if (!method) throw new Error("not allowed");
+    return vynApi(method, path, method === "POST" ? body ?? {} : undefined);
+  }),
+);
+/** Pick an image and turn it into a square logo small enough to upload (under 600 KB). */
+ipcMain.handle(
+  "create:logo",
+  wrap(async () => {
+    const r = await dialog.showOpenDialog({ title: "Choose a logo", properties: ["openFile"], filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    let img = nativeImage.createFromPath(r.filePaths[0]);
+    if (img.isEmpty()) throw new Error("That file isn't an image Orvyn can read.");
+    const { width, height } = img.getSize();
+    const side = Math.min(width, height);
+    img = img.crop({ x: Math.floor((width - side) / 2), y: Math.floor((height - side) / 2), width: side, height: side });
+    for (const size of [512, 384, 256, 192]) {
+      for (const q of [85, 70, 55]) {
+        const uri = `data:image/jpeg;base64,${img.resize({ width: size, height: size, quality: "best" }).toJPEG(q).toString("base64")}`;
+        if (uri.length <= 600_000) return uri;
+      }
+    }
+    throw new Error("Couldn't shrink that image enough. Try a simpler one.");
+  }),
+);
 ipcMain.handle("companion:status", wrap(() => companion.status()));
 ipcMain.handle("companion:connect", wrap((handle: string) => companion.connect(String(handle ?? "").trim().toLowerCase().slice(0, 32))));
 ipcMain.handle("companion:refresh", wrap(() => companion.refresh()));

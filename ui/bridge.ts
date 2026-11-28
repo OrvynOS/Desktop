@@ -77,6 +77,11 @@ export interface Bridge {
     settings(): R<{ approval: "ask" | "edits" | "full" }>;
     setApproval(level: string): R<{ approval: string }>;
   };
+  create: {
+    public<T = unknown>(path: string): R<T>;
+    vyn<T = unknown>(path: string, body?: unknown): R<T>;
+    logo(): R<string | null>;
+  };
   agents: {
     list(): R<{ agents: Agent[] }>;
     get(id: string): R<{ agent: { id: string; name: string; status: string; tier: string }; messages: { role: string; text: string }[]; activity: { kind: string; message: string; at?: string; createdAt?: string }[] }>;

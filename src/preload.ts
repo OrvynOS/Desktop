@@ -32,6 +32,11 @@ contextBridge.exposeInMainWorld("vyn", {
     settings: () => call("desk:settings"),
     setApproval: (level: string) => call("desk:setApproval", level),
   },
+  create: {
+    public: (path: string) => call("create:public", path),
+    vyn: (path: string, body?: unknown) => call("create:vyn", path, body),
+    logo: () => call("create:logo"),
+  },
   agents: {
     list: () => call("agents:list"),
     get: (id: string) => call("agents:get", id),

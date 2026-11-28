@@ -10,7 +10,7 @@ let agents: Agent[] = [];
 let agentsError: string | null = null;
 let me: { handle?: string | null; connected: boolean } = { connected: false };
 let account: Account | null = null;
-let hooks: { error: (r: Result<unknown>) => void; settings: () => void };
+let hooks: { error: (r: Result<unknown>) => void; settings: () => void; create: () => void };
 
 export function mount(container: HTMLElement, h0: typeof hooks) {
   root = container;
@@ -61,7 +61,7 @@ function render(active: { kind: string; id: string }) {
           ),
         ),
       ),
-      h("div", { class: "eyebrow side" }, "Your agents"),
+      h("div", { class: "eyebrow side side-head" }, h("span", {}, "Your agents"), h("button", { class: "icon-btn side-add", type: "button", title: "Create an agent", onclick: () => hooks.create() }, icon("plus", 14))),
       h(
         "nav",
         { class: "side-list" },
@@ -74,7 +74,14 @@ function render(active: { kind: string; id: string }) {
             h("span", { class: `dot ${a.status === "active" || a.status === "live" ? "on" : ""}` }),
           ),
         ),
-        !agents.length ? h("p", { class: "side-note" }, agentsError ?? "Agents you create on Orvyn show up here. Talk to them through Vyn.") : null,
+        !agents.length
+          ? h(
+              "div",
+              { class: "side-note" },
+              h("p", {}, agentsError ?? "No agents yet. Make one: it has its own wallet, a brain and the skills you give it."),
+              agentsError ? null : h("button", { class: "btn sm primary", type: "button", onclick: () => hooks.create() }, icon("plus", 13), "Create an agent"),
+            )
+          : null,
       ),
     ),
     h(

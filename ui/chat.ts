@@ -365,7 +365,7 @@ function mentionCheck() {
   if (q === null) return hideMention();
   mentionList = hooks.agents().filter((a) => `${a.handle ?? ""} ${a.name}`.toLowerCase().includes(q)).slice(0, 6);
   if (!mentionList.length) {
-    mentionMenu.replaceChildren(h("div", { class: "mention-empty" }, hooks.agents().length ? "No agent matches." : "No agents yet. Create one on Orvyn and it shows up here."));
+    mentionMenu.replaceChildren(h("div", { class: "mention-empty" }, hooks.agents().length ? "No agent matches." : "No agents yet. Create one with the + next to Your agents."));
     return mentionMenu.classList.remove("hidden");
   }
   mentionSel = Math.min(mentionSel, mentionList.length - 1);
