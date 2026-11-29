@@ -594,7 +594,7 @@ export function open(): Promise<string | null> {
         h(
           "div",
           { class: "cr-grid two" },
-          option(d.billingMode === "manual", "I pay monthly", "USDT, USDC, BNB or Binance Pay. 3 days free, then $20 a month.", () => set("billingMode", "manual", true)),
+          option(d.billingMode === "manual", "I pay monthly", "USDT, USDC, BNB or Binance Pay. From $20 a month, paid before it starts.", () => set("billingMode", "manual", true)),
           option(d.billingMode === "autopay", "The agent pays itself", "Its hosting is paid from its own treasury.", () => set("billingMode", "autopay", true)),
         ),
         h(
@@ -643,7 +643,7 @@ export function open(): Promise<string | null> {
         ["identity", "Public page", d.handle ? `${d.handle}.${ROOT}` : "Made from the ticker"],
         ["token", "Token", d.launchpad === "none" ? "No token yet" : `${d.launchpad === "flap" ? "Flap" : "four.meme"} · ${d.tax.feeRate}% tax, ${(d.tax.feeRate * d.tax.recipientRate) / 100}% to the agent`],
         ["brain", "Brain", ai ? `${ai.provider === "orvyn" ? "Orvyn AI" : ai.provider} · ${ai.model}` : "Not chosen"],
-        ["behaviour", "Hosting", d.billingMode === "autopay" ? "The agent pays itself" : "You pay monthly · 3 days free, then $20 a month"],
+        ["behaviour", "Hosting", d.billingMode === "autopay" ? "The agent pays itself" : "You pay monthly · from $20, paid before it starts"],
         ["capabilities", "Capabilities", names.length ? names.join(", ") : "Chat and market data only"],
       ];
       const steps = [
