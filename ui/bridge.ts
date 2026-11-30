@@ -45,6 +45,10 @@ export interface Account {
 }
 
 export interface Bridge {
+  /** a page of the web app, in the browser */
+  web: { open(page: "bank" | "marketplace" | "deals"): R<void> };
+  /** Ace and Kizuna, in their own window */
+  arena: { open(game: "ace" | "kizuna"): R<void> };
   account(): R<Account>;
   authState(): R<{ signedIn: boolean; me?: { name?: string } }>;
   signIn(): R<{ userCode: string; verificationUri: string }>;

@@ -86,6 +86,17 @@ async function accessToken() {
   return tokens!.accessToken;
 }
 
+/** The Orvyn web app (Ace and Kizuna open there). */
+export const APP = (process.env.ORVYN_APP_URL || "https://app.orvyn.cash").replace(/\/$/, "");
+
+/** A one-time code that opens a page of the web app already signed in as this person. */
+export async function handoff(): Promise<string> {
+  const res = await fetch(`${API}/api/auth/handoff`, { method: "POST", headers: { authorization: `Bearer ${await accessToken()}` }, signal: AbortSignal.timeout(15_000) });
+  const data = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
+  if (!res.ok || !data.code) throw new Error(data.error ?? `HTTP ${res.status}`);
+  return data.code;
+}
+
 /** Call the Vyn API as the signed-in person. */
 export async function vynApi<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}/api/vyn${path}`, {

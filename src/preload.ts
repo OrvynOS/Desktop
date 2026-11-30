@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld("vyn", {
     settings: () => call("desk:settings"),
     setApproval: (level: string) => call("desk:setApproval", level),
   },
+  web: { open: (page: string) => call("web:open", page) },
+  arena: { open: (game: string) => call("arena:open", game) },
   create: {
     public: (path: string) => call("create:public", path),
     vyn: (path: string, body?: unknown) => call("create:vyn", path, body),

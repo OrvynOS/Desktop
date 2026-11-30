@@ -596,3 +596,16 @@ progress { width: 100%; height: 4px; accent-color: var(--sky); border-radius: 4p
 .side-note p { margin: 0 0 8px; }
 .toast.good .ic { color: var(--up); }
 .cr-page > .btn { align-self: flex-start; }
+
+/* Play: Ace and Kizuna */
+.side-item.game { gap: 8px; }
+.side-item.game svg { color: var(--sky, #8bc8ff); flex: none; }
+.side-kind { margin-left: auto; font-size: 11px; color: var(--fg-3, rgba(255, 255, 255, 0.5)); }
+
+/* Neobank */
+button.side-item { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; }
+button.side-item:hover { background: var(--bg-4); }
+.nb-hero { background: #000; color: rgb(255 255 255 / 0.7); border-radius: 16px; padding: 20px; display: grid; gap: 4px; }
+.nb-hero b { color: #fff; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; }
+.nb-soon { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--fg-3); }
+.nb-note { color: var(--fg-3); font-size: 12px; }

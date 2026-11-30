@@ -9,7 +9,7 @@ import { app, BrowserWindow, dialog, ipcMain, nativeImage, Notification, shell }
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as browser from "./browser";
-import { API, loadSession, me, signOut, startSignIn, vynApi, vynStream } from "./orvyn";
+import { API, APP, handoff, loadSession, me, signOut, startSignIn, vynApi, vynStream } from "./orvyn";
 import * as workshop from "./workshop";
 import * as desk from "./desk";
 import * as companion from "./companion";
@@ -360,6 +360,59 @@ ipcMain.handle(
   }),
 );
 ipcMain.handle("workshop:open", wrap(async (rel: string) => workshop.openFolder(rel)));
+// Parts of the web app that open in the browser: these and nothing else.
+ipcMain.handle(
+  "web:open",
+  wrap(async (page: string) => {
+    const path = new Map([["bank", "/bank"], ["marketplace", "/marketplace"], ["deals", "/hires"]]).get(String(page));
+    if (!path) throw new Error("unknown page");
+    await shell.openExternal(`${APP}${path}`);
+  }),
+);
+// Ace and Kizuna: the web games in their own window, opened signed in (one window per game).
+const arenaWindows = new Map<string, BrowserWindow>();
+ipcMain.handle(
+  "arena:open",
+  wrap(async (game: string) => {
+    const id = game === "kizuna" ? "kizuna" : "ace";
+    const open = arenaWindows.get(id);
+    if (open && !open.isDestroyed()) {
+      open.focus();
+      return;
+    }
+    const code = await handoff();
+    const win = new BrowserWindow({
+      width: 1440,
+      height: 900,
+      minWidth: 960,
+      minHeight: 600,
+      title: id === "ace" ? "Ace" : "Kizuna",
+      backgroundColor: "#050608",
+      autoHideMenuBar: true,
+      webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
+    });
+    arenaWindows.set(id, win);
+    win.on("closed", () => arenaWindows.delete(id));
+    const appHost = new URL(APP).host;
+    // links that leave Orvyn open in the browser
+    win.webContents.setWindowOpenHandler(({ url }) => {
+      if (/^https?:/.test(url)) void shell.openExternal(url);
+      return { action: "deny" };
+    });
+    win.webContents.on("will-navigate", (e, url) => {
+      const host = new URL(url).host;
+      if (host !== appHost && host !== "privy.io" && !host.endsWith(".privy.io")) {
+        e.preventDefault();
+        void shell.openExternal(url);
+      }
+    });
+    // F11 for full screen
+    win.webContents.on("before-input-event", (_e, input) => {
+      if (input.type === "keyDown" && input.key === "F11") win.setFullScreen(!win.isFullScreen());
+    });
+    await win.loadURL(`${APP}/api/auth/handoff?next=${encodeURIComponent(`/games/${id}`)}`, { extraHeaders: `x-orvyn-handoff: ${code}\n` });
+  }),
+);
 ipcMain.handle("games:list", wrap(async () => workshop.listGames()));
 ipcMain.handle("games:templates", wrap(async () => workshop.templates().map(({ id, name, blurb }) => ({ id, name, blurb }))));
 ipcMain.handle("games:new", wrap((templateId: string, name: string) => workshop.newGame(templateId, name)));

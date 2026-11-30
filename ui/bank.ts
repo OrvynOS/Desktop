@@ -1,0 +1,36 @@
+/** Orvyn Neobank: today's balance, with the card and virtual account to come. */
+import { api, h } from "./bridge";
+import { icon } from "./icons";
+
+const money = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("en-US", { style: "currency", currency: "USD" }));
+
+const soon = (title: string, text: string, action: string) =>
+  h("div", { class: "card" }, h("h3", {}, title, h("span", { class: "nb-soon" }, "Coming soon")), h("p", {}, text), h("button", { class: "btn sm", type: "button", disabled: true }, action));
+
+export async function open() {
+  const opener = document.activeElement as HTMLElement | null;
+  const body = h("div", { class: "sheet-body" }, h("p", {}, "Loading…"));
+  const close = () => {
+    overlay.remove();
+    removeEventListener("keydown", esc);
+    opener?.focus();
+  };
+  const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+  const x = h("button", { class: "icon-btn", type: "button", title: "Close", onclick: close }, icon("x", 15));
+  const overlay = h("div", { class: "overlay", onclick: (e: Event) => e.target === overlay && close() }, h("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Neobank" }, h("div", { class: "sheet-head" }, h("h2", {}, "Neobank"), x), body));
+  document.body.append(overlay);
+  addEventListener("keydown", esc);
+  x.focus();
+
+  const r = await api.account();
+  const b = r.ok ? r.data?.me.balances : undefined;
+  // a balance that couldn't be read is never shown as zero
+  const total = b && b.usdt != null && b.usdc != null ? b.usdt + b.usdc : null;
+  body.replaceChildren(
+    h("div", { class: "nb-hero" }, h("span", {}, "Dollar balance"), h("b", {}, money(total)), h("span", {}, `${money(b?.usdt)} USDT · ${money(b?.usdc)} USDC · ${b?.bnb == null ? "—" : b.bnb.toFixed(4)} BNB`)),
+    ...(r.ok ? [h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => void api.web.open("bank") }, "Receive and manage on the web"))] : [h("p", {}, r.error ?? "Couldn't read your balance.")]),
+    soon("Orvyn Card", "Spend your dollar balance anywhere cards are accepted, with limits you set for yourself and your agents.", "Get a card"),
+    soon("Virtual account", "Account details of your own, so people and companies can pay you by bank transfer.", "Open an account"),
+    h("p", { class: "nb-note" }, "Orvyn isn't a bank. Your balance is digital dollars in a wallet you control, and isn't covered by deposit insurance. The card and virtual account will be provided by licensed partners, where they're available."),
+  );
+}

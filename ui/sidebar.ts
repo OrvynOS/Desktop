@@ -1,5 +1,6 @@
 /** The sidebar: new chat, Vyn's conversations, the person's own Orvyn agents, and you at the foot. */
 import { api, h, type Account, type Agent, type Result } from "./bridge";
+import * as bank from "./bank";
 import * as chat from "./chat";
 import { face } from "./face";
 import { icon } from "./icons";
@@ -58,6 +59,33 @@ function render(active: { kind: string; id: string }) {
             { class: `side-item${isActive("vyn", t.id) ? " active" : ""}`, title: t.title, onclick: () => void select("vyn", t.id) },
             h("span", { class: "nm" }, t.title),
             h("button", { class: "row-act", type: "button", title: "Delete chat", onclick: (e: Event) => (e.stopPropagation(), void remove(t.id, t.title)) }, icon("trash", 13)),
+          ),
+        ),
+      ),
+      h("div", { class: "eyebrow side" }, "Money and trade"),
+      h(
+        "nav",
+        { class: "side-list" },
+        sideLink("wallet", "Neobank", "", () => void bank.open()),
+        sideLink("globe", "Marketplace", "Web", () => void openWeb("marketplace")),
+        sideLink("check", "My deals", "Web", () => void openWeb("deals")),
+      ),
+      h("div", { class: "eyebrow side" }, "Play"),
+      h(
+        "nav",
+        { class: "side-list" },
+        ...(
+          [
+            ["ace", "Ace", "Racing"],
+            ["kizuna", "Kizuna", "Card game"],
+          ] as const
+        ).map(([id, name, kind]) =>
+          h(
+            "div",
+            { class: "side-item game", title: `${name}: ${kind}. Opens in its own window.`, onclick: () => void playGame(id) },
+            icon("game", 15),
+            h("span", { class: "nm" }, name),
+            h("span", { class: "side-kind" }, kind),
           ),
         ),
       ),
@@ -135,4 +163,18 @@ function person(): HTMLElement[] {
   const sub = p ? `@${p.handle} · ${p.agentId}` : a.agents.total ? `${a.agents.total} agent${a.agents.total === 1 ? "" : "s"} · ${a.agents.live} live` : "Your account";
   const av = p?.avatar ? h("img", { class: "me-av", src: p.avatar, alt: "" }) : h("span", { class: "me-av" }, (name.replace(/[^A-Za-z0-9]/g, "")[0] ?? "O").toUpperCase());
   return [av, h("span", { class: "me-text" }, h("b", {}, name), h("span", {}, sub))];
+}
+
+async function playGame(id: "ace" | "kizuna") {
+  const r = await api.arena.open(id);
+  if (!r.ok) hooks.error(r);
+}
+
+function sideLink(name: Parameters<typeof icon>[0], label: string, note: string, go: () => void) {
+  return h("button", { class: "side-item game", type: "button", onclick: go }, icon(name, 15), h("span", { class: "nm" }, label), note ? h("span", { class: "side-kind" }, note) : null);
+}
+
+async function openWeb(page: "marketplace" | "deals") {
+  const r = await api.web.open(page);
+  if (!r.ok) hooks.error(r);
 }
