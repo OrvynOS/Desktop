@@ -1,4 +1,4 @@
-/** Orvyn Neobank: money on every network, with the card and virtual account to come. */
+/** Orvyn Neobank: money on every network, with the card and multi-currency account to come. */
 import { api, h } from "./bridge";
 import { icon } from "./icons";
 
@@ -30,8 +30,9 @@ export async function open() {
   body.replaceChildren(
     h("div", { class: "nb-hero" }, h("span", {}, "Dollar balance"), h("b", {}, money(b?.dollars)), ...(b?.unread.length ? [h("span", {}, b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`)] : []), ...(b?.chains ?? []).map((c) => h("span", {}, line(c)))),
     ...(r.ok ? [h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => void api.web.open("bank") }, "Send and receive on the web"))] : [h("p", {}, r.error ?? "Couldn't read your balance.")]),
-    soon("Orvyn Card", "Spend your dollar balance anywhere cards are accepted, with limits you set for yourself and your agents.", "Get a card"),
-    soon("Virtual account", "Account details of your own, so people and companies can pay you by bank transfer.", "Open an account"),
-    h("p", { class: "nb-note" }, "Orvyn isn't a bank. Your balance is digital dollars in a wallet you control, and isn't covered by deposit insurance. The card and virtual account will be provided by licensed partners, where they're available."),
+    soon("Orvyn Card", "Spend from your currencies, stablecoins, crypto or stocks. Your agents get their own cards, each with a limit and a budget.", "Get a card"),
+    soon("Multi-currency account", "Hold national currencies side by side, and get account details for bank transfers.", "Open an account"),
+    h("button", { class: "btn", type: "button", onclick: () => void api.web.open("bank") }, "Try both on the web with sample money"),
+    h("p", { class: "nb-note" }, "Orvyn isn't a bank. Your balance is digital dollars in a wallet you control, and isn't covered by deposit insurance. The card, multi-currency account and stocks will be provided by licensed partners, where they're available. Crypto and stocks can lose value."),
   );
 }

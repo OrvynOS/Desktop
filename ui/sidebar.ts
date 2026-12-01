@@ -67,6 +67,7 @@ function render(active: { kind: string; id: string }) {
         "nav",
         { class: "side-list" },
         sideLink("wallet", "Neobank", "", () => void bank.open()),
+        sideLink("arrowUp", "Earn", "Web", () => void openWeb("earn")),
         sideLink("globe", "Marketplace", "Web", () => void openWeb("marketplace")),
         sideLink("check", "My deals", "Web", () => void openWeb("deals")),
       ),
@@ -175,7 +176,7 @@ function sideLink(name: Parameters<typeof icon>[0], label: string, note: string,
   return h("button", { class: "side-item game", type: "button", onclick: go }, icon(name, 15), h("span", { class: "nm" }, label), note ? h("span", { class: "side-kind" }, note) : null);
 }
 
-async function openWeb(page: "marketplace" | "deals") {
+async function openWeb(page: "marketplace" | "deals" | "earn") {
   const r = await api.web.open(page);
   if (!r.ok) hooks.error(r);
 }

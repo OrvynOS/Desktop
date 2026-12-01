@@ -46,7 +46,7 @@ export interface Account {
 
 export interface Bridge {
   /** a page of the web app, in the browser */
-  web: { open(page: "bank" | "marketplace" | "deals"): R<void> };
+  web: { open(page: "bank" | "marketplace" | "deals" | "earn"): R<void> };
   /** Ace and Kizuna, in their own window */
   arena: { open(game: "ace" | "kizuna" | "tcg"): R<void> };
   account(): R<Account>;
