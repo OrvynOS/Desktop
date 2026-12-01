@@ -374,7 +374,7 @@ const arenaWindows = new Map<string, BrowserWindow>();
 ipcMain.handle(
   "arena:open",
   wrap(async (game: string) => {
-    const id = game === "kizuna" ? "kizuna" : "ace";
+    const id = game === "kizuna" || game === "tcg" ? game : "ace";
     const open = arenaWindows.get(id);
     if (open && !open.isDestroyed()) {
       open.focus();
@@ -386,7 +386,7 @@ ipcMain.handle(
       height: 900,
       minWidth: 960,
       minHeight: 600,
-      title: id === "ace" ? "Ace" : "Kizuna",
+      title: { ace: "Ace", kizuna: "Kizuna", tcg: "Orvyn TCG" }[id],
       backgroundColor: "#050608",
       autoHideMenuBar: true,
       webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },

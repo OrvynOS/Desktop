@@ -78,6 +78,7 @@ function render(active: { kind: string; id: string }) {
           [
             ["ace", "Ace", "Racing"],
             ["kizuna", "Kizuna", "Card game"],
+            ["tcg", "Orvyn TCG", "Card game"],
           ] as const
         ).map(([id, name, kind]) =>
           h(
@@ -165,7 +166,7 @@ function person(): HTMLElement[] {
   return [av, h("span", { class: "me-text" }, h("b", {}, name), h("span", {}, sub))];
 }
 
-async function playGame(id: "ace" | "kizuna") {
+async function playGame(id: "ace" | "kizuna" | "tcg") {
   const r = await api.arena.open(id);
   if (!r.ok) hooks.error(r);
 }

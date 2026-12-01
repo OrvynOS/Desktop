@@ -1,4 +1,4 @@
-/** Orvyn Neobank: today's balance, with the card and virtual account to come. */
+/** Orvyn Neobank: money on every network, with the card and virtual account to come. */
 import { api, h } from "./bridge";
 import { icon } from "./icons";
 
@@ -25,10 +25,11 @@ export async function open() {
   const r = await api.account();
   const b = r.ok ? r.data?.me.balances : undefined;
   // a balance that couldn't be read is never shown as zero
-  const total = b && b.usdt != null && b.usdc != null ? b.usdt + b.usdc : null;
+  const line = (c: NonNullable<typeof b>["chains"][number]) =>
+    `${c.label}: ${c.coins.map((x) => (x.symbol.startsWith("USD") ? `${money(x.amount)} ${x.symbol}` : `${x.amount == null ? "—" : x.amount.toFixed(4)} ${x.symbol}`)).join(" · ")}`;
   body.replaceChildren(
-    h("div", { class: "nb-hero" }, h("span", {}, "Dollar balance"), h("b", {}, money(total)), h("span", {}, `${money(b?.usdt)} USDT · ${money(b?.usdc)} USDC · ${b?.bnb == null ? "—" : b.bnb.toFixed(4)} BNB`)),
-    ...(r.ok ? [h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => void api.web.open("bank") }, "Receive and manage on the web"))] : [h("p", {}, r.error ?? "Couldn't read your balance.")]),
+    h("div", { class: "nb-hero" }, h("span", {}, "Dollar balance"), h("b", {}, money(b?.dollars)), ...(b?.unread.length ? [h("span", {}, b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`)] : []), ...(b?.chains ?? []).map((c) => h("span", {}, line(c)))),
+    ...(r.ok ? [h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => void api.web.open("bank") }, "Send and receive on the web"))] : [h("p", {}, r.error ?? "Couldn't read your balance.")]),
     soon("Orvyn Card", "Spend your dollar balance anywhere cards are accepted, with limits you set for yourself and your agents.", "Get a card"),
     soon("Virtual account", "Account details of your own, so people and companies can pay you by bank transfer.", "Open an account"),
     h("p", { class: "nb-note" }, "Orvyn isn't a bank. Your balance is digital dollars in a wallet you control, and isn't covered by deposit insurance. The card and virtual account will be provided by licensed partners, where they're available."),

@@ -48,7 +48,7 @@ function accountPage(head: (t: string, l: string) => (HTMLElement | string)[]): 
     const p = social && social.member ? social.profile : null;
     const name = p?.name || me.email || (me.social?.username ? `@${me.social.username}` : short(me.accountId));
     const via = me.signInMethod === "privy" ? (me.social ? (PROVIDER[me.social.provider] ?? me.social.provider) : me.email ? "email" : "Orvyn") : "your own wallet";
-    const stable = (me.balances.usdt ?? 0) + (me.balances.usdc ?? 0);
+    const stable = me.balances.dollars;
     const avatar = p?.avatar ? h("img", { class: "acct-av", src: p.avatar, alt: "" }) : h("span", { class: "acct-av" }, (name.replace(/[^A-Za-z0-9]/g, "")[0] ?? "O").toUpperCase());
     const copy = h("button", { class: "chip mono", type: "button", title: "Copy your BNB Chain address", onclick: async () => {
       await navigator.clipboard.writeText(me.accountId).catch(() => undefined);
@@ -76,7 +76,7 @@ function accountPage(head: (t: string, l: string) => (HTMLElement | string)[]): 
           p?.bio ? h("p", { class: "acct-bio" }, p.bio) : null,
         ),
       ),
-      h("div", { class: "acct-stats" }, stat("BNB", bnb(me.balances.bnb)), stat("USDT + USDC", money(stable)), stat("Orvyn credits", money(credits)), stat("Agents", String(agents.total), agents.total ? `${agents.live} live` : undefined)),
+      h("div", { class: "acct-stats" }, stat("BNB", bnb(me.balances.bnb)), stat("Dollars", stable == null ? "—" : money(stable)), stat("Orvyn credits", money(credits)), stat("Agents", String(agents.total), agents.total ? `${agents.live} live` : undefined)),
       p ? h("div", { class: "acct-stats three" }, stat("Posts", p.posts.toLocaleString()), stat("Followers", p.followers.toLocaleString()), stat("Following", p.following.toLocaleString())) : h("p", { class: "set-lede" }, "Claim the Agent ID (name.ai) your wallet holds on Orvyn Social and it becomes your @handle."),
       h("div", { class: "acct-links" }, link(`${ORVYN_APP}/account`, "Manage on the web"), link(`${ORVYN_APP}/credits`, "Top up credits"), p ? link(`${ORVYN_SOCIAL}/@${p.handle}`, "Social profile") : link(ORVYN_SOCIAL, "Join Orvyn Social"), link(`https://bscscan.com/address/${me.accountId}`, "BscScan")),
     );

@@ -38,7 +38,7 @@ type R<T> = Promise<Result<T>>;
 
 /** The person's profile (GET /api/vyn/account). */
 export interface Account {
-  me: { accountId: string; signInMethod: "privy" | "wallet"; email: string | null; social: { provider: string; username: string | null } | null; balances: { bnb: number | null; usdt: number | null; usdc: number | null } };
+  me: { accountId: string; signInMethod: "privy" | "wallet"; email: string | null; social: { provider: string; username: string | null } | null; balances: { bnb: number | null; usdt: number | null; usdc: number | null; dollars: number | null; unread: string[]; chains: { key: string; label: string; coins: { symbol: string; amount: number | null }[] }[] } };
   credits: number | null;
   social: { member: true; profile: { handle: string; name: string; avatar: string | null; bio: string; agentId: string; followers: number; following: number; posts: number } } | { member: false; reason?: string } | null;
   agents: { total: number; live: number };
@@ -48,7 +48,7 @@ export interface Bridge {
   /** a page of the web app, in the browser */
   web: { open(page: "bank" | "marketplace" | "deals"): R<void> };
   /** Ace and Kizuna, in their own window */
-  arena: { open(game: "ace" | "kizuna"): R<void> };
+  arena: { open(game: "ace" | "kizuna" | "tcg"): R<void> };
   account(): R<Account>;
   authState(): R<{ signedIn: boolean; me?: { name?: string } }>;
   signIn(): R<{ userCode: string; verificationUri: string }>;
