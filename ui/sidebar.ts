@@ -67,7 +67,6 @@ function render(active: { kind: string; id: string }) {
         "nav",
         { class: "side-list" },
         sideLink("wallet", "Finance", "", () => void bank.open()),
-        sideLink("arrowUp", "Earn", "Web", () => void openWeb("earn")),
         sideLink("globe", "Marketplace", "Web", () => void openWeb("marketplace")),
         sideLink("check", "My deals", "Web", () => void openWeb("deals")),
       ),

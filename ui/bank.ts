@@ -32,7 +32,7 @@ export async function open() {
   const line = (c: NonNullable<typeof b>["chains"][number]) => h("span", { class: "nb-chain" }, h("b", { class: "nb-chain-name" }, c.label), ...c.coins.map(coin));
   body.replaceChildren(
     h("div", { class: "nb-hero" }, h("span", {}, "Dollar balance"), h("b", {}, money(b?.dollars)), ...(b?.unread.length ? [h("span", {}, b.dollars == null ? "Couldn't read your balance." : `Not counting ${b.unread.join(" or ")}, which couldn't be read.`)] : []), ...(b?.chains ?? []).map((c) => line(c))),
-    ...(r.ok ? [h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => void api.web.open("bank") }, "Send and receive on the web"))] : [h("p", {}, r.error ?? "Couldn't read your balance.")]),
+    ...(r.ok ? [h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: () => void api.web.open("bank") }, "Send and receive on the web"), h("button", { class: "btn", type: "button", onclick: () => void api.web.open("earn") }, "Earn on USDC or ETH"))] : [h("p", {}, r.error ?? "Couldn't read your balance.")]),
     soon("Orvyn Card", "Spend from your currencies, stablecoins, crypto or stocks. Your agents get their own cards, each with a limit and a budget.", "Get a card"),
     soon("Multi-currency account", "Hold national currencies side by side, and get account details for bank transfers.", "Open an account"),
     h("button", { class: "btn", type: "button", onclick: () => void api.web.open("bank") }, "Try both on the web with sample money"),
