@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "native");
 const versions = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).orvynNative;
 const owner = process.env.ORVYN_GITHUB_OWNER ?? "OrvynOS";
-const REMOTE = {"orvyn-core":"Core","orvyn-api":"Api","orvyn-web":"Web","orvyn-agent":"Agent","orvyn-docs":"Docs","vyn-desktop":"Desktop","orvyn-mobile":"Mobile","orvyn-engine":"Engine","orvyn-reel":"Reel","orvyn-studio":"Studio","orvyn-worlds":"Worlds","orvyn-contracts":"Contracts","orvyn-infra":"Infra"};
+const REMOTE = {"orvyn-core":"Core","orvyn-stack":"Stack","orvyn-api":"Api","orvyn-web":"Web","orvyn-agent":"Agent","orvyn-docs":"Docs","vyn-desktop":"Desktop","orvyn-mobile":"Mobile","orvyn-engine":"Engine","orvyn-reel":"Reel","orvyn-studio":"Studio","orvyn-worlds":"Worlds","orvyn-contracts":"Contracts","orvyn-infra":"Infra"};
 const token = process.env.ORVYN_REPO_TOKEN;
 const exe = (n) => (process.platform === "win32" ? `${n}.exe` : n);
 const platform = `${{ win32: "windows", darwin: "macos", linux: "linux" }[process.platform]}-${process.arch}`;

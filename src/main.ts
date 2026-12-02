@@ -461,7 +461,7 @@ ipcMain.handle("agents:list", wrap(() => desk.listAgents()));
 
 // ---- Creating an agent ----
 // Orvyn's public catalogues (no sign-in), and only these.
-const CREATE_PUBLIC = [/^\/api\/bliss$/, /^\/api\/inference\/models$/, /^\/api\/ai\/providers$/, /^\/api\/handles\/[a-z0-9-]{1,40}$/];
+const CREATE_PUBLIC = [/^\/api\/capabilities$/, /^\/api\/inference\/models$/, /^\/api\/ai\/providers$/, /^\/api\/handles\/[a-z0-9-]{1,40}$/];
 ipcMain.handle(
   "create:public",
   wrap(async (path: string) => {

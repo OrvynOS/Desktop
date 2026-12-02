@@ -5,6 +5,7 @@
  */
 import { api, h } from "./bridge";
 import { icon } from "./icons";
+import { CAPABILITIES_INTRO, incomeShare, isOn, setChoice, summary, type Capability, type Choice } from "./abilities";
 import { TEMPLATES, type AgentTemplate } from "./agentTemplates";
 
 const ROOT = "orvyn.cash";
@@ -50,15 +51,8 @@ interface Draft {
   minHolding: number;
   chatPerHour: number;
   autopilotInterval: number;
-  plugins: { id: string; config: Record<string, unknown> }[];
-}
-interface Plugin {
-  id: string;
-  name: string;
-  category: "capability" | "data" | "knowledge";
-  summary: string;
-  defaults: Record<string, unknown>;
-  thirdParty: unknown;
+  /** Changes to what every new agent starts with. */
+  choices: Choice[];
 }
 interface OrvynModel {
   id: string;
@@ -99,7 +93,7 @@ const EMPTY: Draft = {
   minHolding: 1,
   chatPerHour: 20,
   autopilotInterval: 60,
-  plugins: [],
+  choices: [],
 };
 
 function taxError(tax: Tax) {
@@ -128,7 +122,7 @@ export function open(): Promise<string | null> {
     let step: StepId = "start";
     let restored = false;
     let ai: AiChoice | null = null;
-    let catalog: Plugin[] = [];
+    let catalog: Capability[] = [];
     let handleStatus: { available: boolean; reason: string | null } | null = null;
     let error: string | null = null;
     let creating = false;
@@ -167,8 +161,8 @@ export function open(): Promise<string | null> {
       else drawSide();
     };
 
-    void api.create.public<Plugin[]>("/api/bliss").then((r) => {
-      if (r.ok && Array.isArray(r.data)) catalog = r.data.filter((p) => !p.thirdParty);
+    void api.create.public<Capability[]>("/api/capabilities").then((r) => {
+      if (r.ok && Array.isArray(r.data)) catalog = r.data;
       if (step === "capabilities") draw();
     });
     void api.create.public<{ models: OrvynModel[]; defaultModel: string }>("/api/inference/models").then((r) => {
@@ -190,7 +184,7 @@ export function open(): Promise<string | null> {
 
     const index = () => STEPS.findIndex((s) => s.id === step);
     const template = () => TEMPLATES.find((x) => x.id === d.template);
-    const feeShare = () => d.plugins.reduce((sum, p) => sum + (typeof p.config.feeSharePct === "number" ? p.config.feeSharePct : 0), 0);
+    const feeShare = () => incomeShare(catalog, d.choices);
 
     const problem = (id: StepId): string | null => {
       switch (id) {
@@ -209,7 +203,7 @@ export function open(): Promise<string | null> {
         case "behaviour":
           return null;
         case "capabilities":
-          return feeShare() > 100 ? "Plugins can share at most 100% of fee income." : null;
+          return feeShare() > 100 ? "Capabilities can set aside at most 100% of income. Turn one off." : null;
         case "review":
           return STEPS.slice(0, -1).map((s) => problem(s.id)).find(Boolean) ?? null;
       }
@@ -231,11 +225,7 @@ export function open(): Promise<string | null> {
     };
 
     function applyTemplate(t: AgentTemplate) {
-      const plugins = t.plugins.flatMap((pid) => {
-        const p = catalog.find((c) => c.id === pid);
-        return p ? [{ id: p.id, config: { ...p.defaults } }] : [];
-      });
-      d = { ...d, template: t.id, persona: t.persona, strategy: t.strategy, plugins, launchpad: t.launchpad };
+      d = { ...d, template: t.id, persona: t.persona, strategy: t.strategy, choices: [], launchpad: t.launchpad };
       persist();
       go("identity");
     }
@@ -288,7 +278,7 @@ export function open(): Promise<string | null> {
         rateLimitPerMinute: 60,
         billingMode: d.billingMode,
         handle: d.handle || undefined,
-        plugins: d.plugins,
+        capabilities: d.choices,
         minHoldingTokens: d.minHolding,
         chatMessagesPerHour: d.chatPerHour,
         tax: d.launchpad === "none" ? null : d.tax,
@@ -607,44 +597,36 @@ export function open(): Promise<string | null> {
     }
 
     function stepCapabilities() {
-      const tpl = template();
-      const out: HTMLElement[] = [];
-      if (tpl && tpl.id !== "blank" && d.plugins.length)
-        out.push(h("p", { class: "cr-lede" }, `The ${tpl.title} template turned on ${d.plugins.length} plugin${d.plugins.length > 1 ? "s" : ""}. Change them any time from the agent's page.`));
-      if (!catalog.length) out.push(h("p", { class: "cr-note" }, "Loading capabilities…"));
-      for (const [cat, label] of [
-        ["capability", "What it can do"],
-        ["data", "Market data"],
-        ["knowledge", "Knowledge"],
-      ] as const) {
-        const list = catalog.filter((p) => p.category === cat);
-        if (!list.length) continue;
+      const out: HTMLElement[] = [h("p", { class: "cr-lede" }, CAPABILITIES_INTRO)];
+      if (!catalog.length) out.push(h("p", { class: "cr-note" }, "Loading capabilities… You can still continue: your agent gets its default limits."));
+      const acts = catalog.filter((c) => c.start === "acts");
+      if (acts.length)
         out.push(
-          h("span", { class: "cr-label" }, label),
+          h("span", { class: "cr-label" }, "Acts in Copilot"),
           h(
             "div",
             { class: "cr-plugins" },
-            ...list.map((p) => {
-              const on = d.plugins.some((x) => x.id === p.id);
+            ...acts.map((c) => {
+              const on = isOn(c, d.choices);
               const box = h("input", { type: "checkbox", checked: on }) as HTMLInputElement;
-              box.addEventListener("change", () => set("plugins", box.checked ? [...d.plugins, { id: p.id, config: { ...p.defaults } }] : d.plugins.filter((x) => x.id !== p.id)));
-              return h("label", { class: `cr-plugin${on ? " on" : ""}` }, box, h("span", {}, h("b", {}, p.name), h("small", {}, p.summary)));
+              box.addEventListener("change", () => set("choices", setChoice(d.choices, c.id, box.checked)));
+              return h("label", { class: `cr-plugin${on ? " on" : ""}` }, box, h("span", {}, h("b", {}, c.name), h("small", {}, c.summary)));
             }),
           ),
         );
-      }
+      const reads = catalog.filter((c) => c.start === "on").length;
+      if (reads) out.push(h("p", { class: "cr-note" }, `It can also look things up with ${reads} more: market data, guides and knowledge.`));
       return out;
     }
 
     function stepReview() {
-      const names = d.plugins.map((p) => catalog.find((c) => c.id === p.id)?.name ?? p.id);
       const rows: [StepId, string, string][] = [
         ["identity", "Agent", `${d.name || "?"} · $${d.symbol || "?"}`],
         ["identity", "Public page", d.handle ? `${d.handle}.${ROOT}` : "Made from the ticker"],
         ["token", "Token", d.launchpad === "none" ? "No token yet" : `${d.launchpad === "flap" ? "Flap" : "four.meme"} · ${d.tax.feeRate}% tax, ${(d.tax.feeRate * d.tax.recipientRate) / 100}% to the agent`],
         ["brain", "Brain", ai ? `${ai.provider === "orvyn" ? "Orvyn AI" : ai.provider} · ${ai.model}` : "Not chosen"],
         ["behaviour", "Hosting", d.billingMode === "autopay" ? "The agent pays itself" : "You pay monthly · from $20, paid before it starts"],
-        ["capabilities", "Capabilities", names.length ? names.join(", ") : "Chat and market data only"],
+        ["capabilities", "Capabilities", summary(catalog, d.choices)],
       ];
       const steps = [
         "Its wallet is created on BNB Chain. You own the agent.",
