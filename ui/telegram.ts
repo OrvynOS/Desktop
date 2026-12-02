@@ -68,5 +68,5 @@ export function telegramBlock(agentId: string, agentName: string): HTMLElement {
   }
 
   void load();
-  return h("section", { class: "agent-tg" }, h("div", { class: "eyebrow pad-top" }, "Telegram"), box);
+  return h("section", { class: "agent-tg" }, h("div", { class: "eyebrow pad-top eyebrow-ic" }, h("img", { src: "platforms/telegram.svg", alt: "", width: "13", height: "13" }), "Telegram"), box);
 }

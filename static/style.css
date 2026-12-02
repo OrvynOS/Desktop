@@ -618,3 +618,11 @@ button.side-item:hover { background: var(--bg-4); }
 .tg-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
 .tg-field { display: flex; flex-direction: column; gap: 6px; }
 .tg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Logos and title icons (UI pass, 2026-12-02). */
+.nb-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 6px; }
+.nb-chain-name { color: #fff; font-size: 13px; font-weight: 600; min-width: 84px; }
+.nb-coin { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 5px; border-radius: 999px; background: rgb(255 255 255 / 0.1); color: #fff; font-size: 12.5px; }
+.nb-coin img { border-radius: 999px; }
+.eyebrow-ic { display: flex; align-items: center; gap: 6px; }
+.eyebrow-ic svg, .eyebrow-ic img { color: var(--accent); flex: none; }

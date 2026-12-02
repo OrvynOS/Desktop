@@ -278,11 +278,11 @@ export async function open(c: Convo) {
           "section",
           { class: "agent-sheet" },
           h("div", { class: "agent-top" }, h("span", { class: "av lg" }, agent.name.slice(0, 2).toUpperCase()), h("div", {}, h("h2", {}, agent.name), h("div", { class: "meta" }, h("span", { class: `dot ${agent.status === "live" || agent.status === "active" ? "on" : ""}` }), `${agent.status} · ${agent.tier}`))),
-          h("div", { class: "eyebrow" }, "Recent activity"),
+          h("div", { class: "eyebrow eyebrow-ic" }, icon("sparkles", 13), "Recent activity"),
           h("div", { class: "activity" }, ...(activity.length ? activity.slice(0, 8).map((a) => h("div", { class: "act" }, h("span", { class: "kind" }, a.kind), h("span", {}, a.message))) : [h("div", { class: "muted" }, "Nothing yet.")])),
         ),
         telegramBlock(agent.id, agent.name),
-        h("div", { class: "eyebrow pad-top" }, "Conversation"),
+        h("div", { class: "eyebrow pad-top eyebrow-ic" }, icon("chat", 13), "Conversation"),
       );
       for (const m of messages) line(log, m.role === "user" ? "user" : "vyn", m.text);
       if (!messages.length) log.append(h("p", { class: "muted" }, `Nothing yet. Ask below, or write @${c.handle ?? c.title} in any chat with Vyn.`));

@@ -364,7 +364,7 @@ ipcMain.handle("workshop:open", wrap(async (rel: string) => workshop.openFolder(
 ipcMain.handle(
   "web:open",
   wrap(async (page: string) => {
-    const path = new Map([["bank", "/bank"], ["earn", "/earn"], ["marketplace", "/marketplace"], ["deals", "/hires"]]).get(String(page));
+    const path = new Map([["bank", "/finance"], ["earn", "/earn"], ["marketplace", "/marketplace"], ["deals", "/hires"]]).get(String(page));
     if (!path) throw new Error("unknown page");
     await shell.openExternal(`${APP}${path}`);
   }),
