@@ -91,6 +91,8 @@ export interface Bridge {
     get(id: string): R<{ agent: { id: string; name: string; status: string; tier: string }; messages: { role: string; text: string }[]; activity: { kind: string; message: string; at?: string; createdAt?: string }[] }>;
     chat(id: string, message: string): R<void>;
     stop(): R<void>;
+    telegram(id: string, action: "get" | "connect" | "mode" | "disconnect", body?: { token?: string; mode?: "owner" | "everyone" }): R<AgentTelegram>;
+    telegramLink(id: string): R<{ url: string }>;
   };
   companion: {
     status(): R<{ connected: boolean; thisDevice: boolean; walletHere: string | null; id?: string; handle?: string | null; name?: string; wallet?: string | null }>;
@@ -184,4 +186,14 @@ function inline(text: string, into: HTMLElement) {
     last = (m.index ?? 0) + t.length;
   }
   into.append(text.slice(last));
+}
+
+/** An agent's Telegram bot, as the API shows it to its owner (never the token). */
+export interface AgentTelegram {
+  connected: boolean;
+  ok?: boolean;
+  username?: string;
+  link?: string;
+  mode?: "owner" | "everyone";
+  ownerLinked?: boolean;
 }

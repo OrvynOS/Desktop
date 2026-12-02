@@ -7,6 +7,7 @@
  * questions; and Stop. Messages sent while she's working wait in a queue and go next.
  */
 import { api, h, md, type Agent, type Result } from "./bridge";
+import { telegramBlock } from "./telegram";
 import * as editor from "./editor";
 import { face, glance, setFaceMood, talking } from "./face";
 import type { Mood } from "./face-art";
@@ -280,6 +281,7 @@ export async function open(c: Convo) {
           h("div", { class: "eyebrow" }, "Recent activity"),
           h("div", { class: "activity" }, ...(activity.length ? activity.slice(0, 8).map((a) => h("div", { class: "act" }, h("span", { class: "kind" }, a.kind), h("span", {}, a.message))) : [h("div", { class: "muted" }, "Nothing yet.")])),
         ),
+        telegramBlock(agent.id, agent.name),
         h("div", { class: "eyebrow pad-top" }, "Conversation"),
       );
       for (const m of messages) line(log, m.role === "user" ? "user" : "vyn", m.text);

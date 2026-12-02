@@ -179,6 +179,13 @@ export async function runDeskTool(name: (typeof DESK_TOOLS)[number], input: Reco
 
 export const listAgents = () => vynApi<{ agents: unknown[] }>("GET", "/agents");
 export const agentDetail = (id: string) => vynApi("GET", `/agents/${encodeURIComponent(id)}`);
+/** An agent's Telegram bot: its state, connect (the token goes straight to Orvyn), who it talks to, disconnect. */
+export const agentTelegram = (id: string, action: "get" | "connect" | "mode" | "disconnect", body?: { token?: string; mode?: string }) => {
+  const path = `/agents/${encodeURIComponent(id)}/telegram`;
+  const method = { get: "GET", connect: "POST", mode: "PATCH", disconnect: "DELETE" }[action];
+  return vynApi(method, path, action === "connect" ? { token: String(body?.token ?? ""), mode: body?.mode === "everyone" ? "everyone" : "owner" } : action === "mode" ? { mode: body?.mode === "everyone" ? "everyone" : "owner" } : undefined);
+};
+export const agentTelegramLink = (id: string) => vynApi<{ url: string }>("POST", `/agents/${encodeURIComponent(id)}/telegram/link`, {});
 
 const agentChats = new Map<string, AbortController>();
 

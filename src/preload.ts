@@ -44,6 +44,8 @@ contextBridge.exposeInMainWorld("vyn", {
     get: (id: string) => call("agents:get", id),
     chat: (id: string, message: string) => call("agents:chat", id, message),
     stop: () => call("agents:stop"),
+    telegram: (id: string, action: string, body?: unknown) => call("agents:telegram", id, action, body),
+    telegramLink: (id: string) => call("agents:telegramLink", id),
   },
   companion: {
     status: () => call("companion:status"),

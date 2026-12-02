@@ -609,3 +609,12 @@ button.side-item:hover { background: var(--bg-4); }
 .nb-hero b { color: #fff; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; }
 .nb-soon { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--fg-3); }
 .nb-note { color: var(--fg-3); font-size: 12px; }
+
+/* An agent's Telegram bot, in its view. */
+.agent-tg { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.tg-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-3); }
+.tg-box p { margin: 0; }
+.tg-box a { color: var(--accent); }
+.tg-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.tg-field { display: flex; flex-direction: column; gap: 6px; }
+.tg-row { display: flex; gap: 8px; flex-wrap: wrap; }

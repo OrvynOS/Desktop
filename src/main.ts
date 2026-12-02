@@ -512,5 +512,21 @@ ipcMain.handle("companion:disconnect", wrap(async (forget?: boolean) => {
 ipcMain.handle("agents:get", wrap((id: string) => desk.agentDetail(id)));
 ipcMain.handle("agents:chat", wrap((id: string, message: string) => desk.chatWithAgent(id, String(message).slice(0, 4000), send)));
 ipcMain.handle("agents:stop", wrap(async () => desk.stopAgentChats()));
+ipcMain.handle(
+  "agents:telegram",
+  wrap((id: string, action: string, body?: { token?: string; mode?: string }) => {
+    if (!["get", "connect", "mode", "disconnect"].includes(action)) throw new Error("not allowed");
+    return desk.agentTelegram(String(id), action as "get" | "connect" | "mode" | "disconnect", body);
+  }),
+);
+ipcMain.handle(
+  "agents:telegramLink",
+  wrap(async (id: string) => {
+    const r = await desk.agentTelegramLink(String(id));
+    // Only ever open Telegram's own link.
+    if (/^https:\/\/t\.me\//.test(r.url)) void shell.openExternal(r.url);
+    return r;
+  }),
+);
 ipcMain.handle("screen:capture", wrap(async () => browser.capture()));
 ipcMain.handle("screen:control", wrap(async () => browser.focus()));
