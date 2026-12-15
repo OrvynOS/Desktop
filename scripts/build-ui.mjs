@@ -40,6 +40,7 @@ mkdirSync(fonts, { recursive: true });
 const req = createRequire(join(root, "package.json"));
 const font = (pkg, file, out) => copyFileSync(join(dirname(req.resolve(`${pkg}/package.json`)), "files", file), join(fonts, out));
 font("@fontsource-variable/schibsted-grotesk", "schibsted-grotesk-latin-wght-normal.woff2", "schibsted-grotesk.woff2");
+font("@fontsource-variable/schibsted-grotesk", "schibsted-grotesk-latin-wght-italic.woff2", "schibsted-grotesk-italic.woff2");
 font("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2", "jetbrains-mono.woff2");
 
 if (watch) {

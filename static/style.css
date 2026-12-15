@@ -4,6 +4,7 @@
    tokens.css (generated from design/tokens.json). No gradients, gold or decorative stripes.
    ========================================================================== */
 @font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: block; }
 @font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
 
 :root {
@@ -153,10 +154,10 @@ progress { width: 100%; height: 4px; accent-color: var(--sky); border-radius: 4p
 .side-scroll { flex: 1; overflow-y: auto; padding: 10px 8px; }
 .new-chat {
   width: 100%; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 12px; margin-bottom: 8px;
-  border-radius: 10px; border: 0; background: var(--sky); color: var(--on-sky); font: 600 13px var(--sans); cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  border-radius: 10px; border: 0; background: var(--surface-1); color: var(--fg); box-shadow: 0 0 0 1px var(--line-strong); font: 600 13px var(--sans); cursor: pointer;
+  transition: box-shadow 0.15s, background 0.15s;
 }
-.new-chat:hover { background: var(--sky-hover); }
+.new-chat:hover { box-shadow: 0 0 0 1px var(--fg-3); }
 .new-chat span { flex: 1; text-align: left; }
 .eyebrow.side { padding: 16px 10px 6px; }
 .side-list { display: flex; flex-direction: column; gap: 1px; }
@@ -165,7 +166,7 @@ progress { width: 100%; height: 4px; accent-color: var(--sky); border-radius: 4p
   color: var(--fg-2); font-weight: 500; cursor: pointer; transition: background 0.12s, color 0.12s;
 }
 .side-item:hover { background: var(--bg-3); color: var(--fg); }
-.side-item.active { background: var(--inverse); color: var(--on-inverse); }
+.side-item.active { background: var(--surface-2); color: var(--fg); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
 .side-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-act { appearance: none; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-3); cursor: pointer; opacity: 0; transition: opacity 0.12s, background 0.12s, color 0.12s; }
 .side-item:hover .row-act, .node:hover .row-act { opacity: 1; }
@@ -216,7 +217,8 @@ progress { width: 100%; height: 4px; accent-color: var(--sky); border-radius: 4p
 /* Empty state */
 .empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6vh 0 8px; animation: rise 0.4s var(--ease); }
 .hello-title { margin: 18px 0 26px; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
-.hello-title em, .signin h1 em { font-style: normal; color: var(--accent); }
+/* the accent is italic, as on the landing ("their keep.") */
+.hello-title em, .signin h1 em { font-style: italic; color: inherit; }
 .ideas { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .idea {
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; text-align: left;
@@ -570,7 +572,7 @@ progress { width: 100%; height: 4px; accent-color: var(--sky); border-radius: 4p
 .cr-more summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--fg-2); }
 .cr-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg-3); align-self: flex-start; }
 .cr-seg button, .cr-chips button { height: 28px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--fg-2); font: 600 12px var(--sans); cursor: pointer; }
-.cr-seg button.on, .cr-chips button.on { background: var(--inverse); color: var(--on-inverse); }
+.cr-seg button.on, .cr-chips button.on { background: var(--surface-1); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 0 0 1px var(--line); }
 .cr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cr-chips button { background: var(--bg-3); }
 .cr-row { display: flex; align-items: center; gap: 12px; }
